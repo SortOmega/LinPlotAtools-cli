@@ -1,0 +1,19 @@
+{
+  "name": "linplotatools",
+  "version": "0.1.0",
+  "module": "main.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start:dev": " bun run main.ts",
+    "typecheck": "bun check --aot",
+    "test": "bun test",
+    "build": "bun build main.ts --compile --aot --minify --outfile dist/LinPlotAtools"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  }
+}
