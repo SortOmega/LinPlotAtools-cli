@@ -28,14 +28,13 @@ function parseFlags(argv: string[]): Map<string, string | boolean> {
 }
 
 function printUsage(): void {
-  console.log(`LinPlotAtools — Web & CLI Control for BYHX / Wellprint XP600 Plotter
+  console.log(`LinPlotAtools — CLI Control for BYHX / Wellprint XP600 Plotter
 
 Usage:
   LinPlotAtools read  [--host 196.12.0.25] [--port 4000]
   LinPlotAtools set   [--dir "Bidi."|"One-way"] [--soft Close|Open|Mid|High] [--speed Speed1|Speed2] [--align 0..255] [--base-hex <64B_hex>] [--host 196.12.0.25] [--port 4000] [--apply]
 
 Examples:
-  LinPlotAtools serve
   LinPlotAtools read
   LinPlotAtools set --dir "Bidi." --soft Mid --speed Speed2
   LinPlotAtools set --dir "Bidi." --soft Mid --speed Speed2 --apply`);
