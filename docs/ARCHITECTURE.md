@@ -11,8 +11,7 @@ LinPlotAtools/
 │   └── internal/         # Private logic.
 │       ├── engine/       # Engine (TCP transport & business logic).
 │       ├── types/        # Shared data structures, protocol enums & constants.
-│       ├── parser/       # Logic parsing, hex codecs & validation.
-│       └── output/       # Data formatting (JSON & embedded Web UI HTML).
+│       └── parser/       # Logic parsing, hex codecs & validation.
 ├── AGENTS.md             # Agent design and implementation notes.
 ├── package.json          # Bun scripts & AOT build targets.
 ├── tsconfig.json         # Strict TypeScript config.
