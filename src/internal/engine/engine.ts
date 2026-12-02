@@ -17,7 +17,7 @@ export class PlotterEngine {
   async readInitial(host = DEFAULT_PLOTTER_HOST, port = DEFAULT_PLOTTER_PORT): Promise<ReadResult> {
     const responses: Uint8Array[] = [];
     for (let i = 0; i < INITIAL_PROBE_HEXES.length; i++) {
-      const frame = parseHex(INITIAL_PROBE_HEXES[i]!);
+      const frame = parseHex(INITIAL_PROBE_HEXES[i]);
       const resp = await this.client.exchange(host, port, frame);
       responses.push(resp);
       if (i < INITIAL_PROBE_HEXES.length - 1 && this.probeWaitMs > 0) {

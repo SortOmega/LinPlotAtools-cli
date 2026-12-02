@@ -26,10 +26,10 @@ export function decodeSaveFrame(frame: Uint8Array): DecodedSaveFrame {
     );
   }
   return {
-    direction: decodeDirection(frame[SAVE_OFFSETS.direction]!),
-    soft: decodeSoft(frame[SAVE_OFFSETS.soft]!),
-    speed: decodeSpeed(frame[SAVE_OFFSETS.speed]!),
-    alignLinkedValues: SAVE_OFFSETS.alignLinked.map((off) => frame[off]!),
+    direction: decodeDirection(frame[SAVE_OFFSETS.direction]),
+    soft: decodeSoft(frame[SAVE_OFFSETS.soft]),
+    speed: decodeSpeed(frame[SAVE_OFFSETS.speed]),
+    alignLinkedValues: SAVE_OFFSETS.alignLinked.map((off) => frame[off]),
     rawHex: formatHex(frame, false),
   };
 }
@@ -109,8 +109,8 @@ export function diffFrames(before: Uint8Array, after: Uint8Array): ByteDiff[] {
       changes.push({
         offset: i,
         hexOffset: `0x${i.toString(16).padStart(2, '0')}`,
-        before: before[i]!,
-        after: after[i]!,
+        before: before[i],
+        after: after[i],
       });
     }
   }
@@ -133,8 +133,8 @@ export function summarizeResponses(responses: Uint8Array[]): InitialPollSummary 
       summary.stream1_765B = {
         length: r.length,
         hasARcMarker: hasARcMarker(r),
-        dirByteAt7: decodeDirection(r[7]!),
-        softByteAt72: decodeSoft(r[72]!),
+        dirByteAt7: decodeDirection(r[7]),
+        softByteAt72: decodeSoft(r[72]),
         hexPreview: formatHex(r.slice(0, 32)),
       };
     } else if (r.length === 88) {
