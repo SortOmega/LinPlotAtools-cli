@@ -1,6 +1,6 @@
 import { AppName, AppVersion } from '../internal/engine/appinfo';
 export function printUsage(): void {
-  console.log(`${AppName} ${AppVersion} — TCP Control for Configurable Plotter Hardware
+  console.log(`${AppName}-CLI ${AppVersion} — TCP Control for Configurable Plotter Hardware
 
 Usage:
   ${AppName} profiles [--format json|toml|text]
