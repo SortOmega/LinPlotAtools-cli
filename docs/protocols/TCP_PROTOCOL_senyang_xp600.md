@@ -1,4 +1,4 @@
-# BYHX / Wellprint XP600 TCP Control Protocol Specification
+# SenYang (driver_SYA_v4.4) XP600 TCP Control Protocol Specification
 
 ## 1. Transport, Tooling & Session Architecture
 
