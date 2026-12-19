@@ -1,4 +1,4 @@
-import { DirectionByte, SoftByte, SpeedByte } from '../utils/types/config-printsetup';
+import { DirectionByte, SoftByte, SpeedByte } from './config-printsetup';
 
 export function decodeDirection(val: number): string {
   switch (val) {

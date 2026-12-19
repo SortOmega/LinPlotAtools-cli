@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { ProtocolError } from '../utils/errors/protocol-error';
-import { BASE_SAVE_FRAME_HEX } from '../utils/constants/byteframes';
-import { SAVE_OFFSETS } from '../utils/constants/protocol';
-import { DirectionByte, SoftByte, SpeedByte } from '../utils/types/config-printsetup';
+import { ProtocolError } from '../../../utils/errors/protocol-error';
+import { BASE_SAVE_FRAME_HEX } from './byteframes';
+import { SAVE_OFFSETS } from './protocol';
+import { DirectionByte, SoftByte, SpeedByte } from './config-printsetup';
 import { decodeSaveFrame, buildSaveFrame } from './codec';
-import { parseHex } from './hex-decodes';
+import { parseHex } from '../../hex-decodes';
 
 describe('codec', () => {
   test('decodes base 64-byte save frame', () => {
@@ -45,6 +45,13 @@ describe('codec', () => {
     );
     expect(() => buildSaveFrame(base, { speed: 'Turbo' })).toThrow(
       /for --speed \(valid options: Speed1, Speed2\)/,
+    );
+  });
+
+  test('rejects options that are not implemented by this protocol', () => {
+    const base = parseHex(BASE_SAVE_FRAME_HEX);
+    expect(() => buildSaveFrame(base, { passes: '4' })).toThrow(
+      /Unsupported option "--passes" for SenYang XP600/,
     );
   });
 });

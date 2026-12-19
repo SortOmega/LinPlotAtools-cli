@@ -1,30 +1,47 @@
+import { createConnection } from 'node:net';
+import type { ConnectionSettings } from '../utils/types/protocol';
+
 export interface Exchanger {
-  exchange(host: string, port: number, payload: Uint8Array): Promise<Uint8Array>;
+  exchange(connection: ConnectionSettings, payload: Uint8Array): Promise<Uint8Array>;
 }
 
 export class TCPExchanger implements Exchanger {
   constructor(
-    private readonly timeoutMs = 1500,
-    private readonly idleWindowMs = 120
+    private readonly timeoutMs = 2500,
+    private readonly idleWindowMs = 120,
   ) {}
 
-  async exchange(host: string, port: number, payload: Uint8Array): Promise<Uint8Array> {
+  async exchange(connection: ConnectionSettings, payload: Uint8Array): Promise<Uint8Array> {
     return new Promise((resolve, reject) => {
-      const chunks: Uint8Array[] = [];
+      const chunks: Buffer[] = [];
       let settled = false;
       let idleTimer: ReturnType<typeof setTimeout> | undefined;
+      const socketOptions = {
+        host : connection.plotterIp,
+        port : connection.plotterPort,
+        ...(connection.clientIp ? { localAddress: connection.clientIp } : {}),
+        ...(connection.clientPort !== undefined ? { localPort: connection.clientPort } : {}),
+      };
+      const socket = createConnection(socketOptions);
+      let hardTimer: ReturnType<typeof setTimeout>;
 
       const finish = (err?: Error) => {
         if (settled) return;
         settled = true;
         if (idleTimer) clearTimeout(idleTimer);
-        try {
-          socket?.end();
-        } catch {}
+        clearTimeout(hardTimer);
+        socket.destroy();
+
         if (err) {
           reject(err);
           return;
         }
+
+        if (chunks.length === 0) {
+          reject(new Error(`No response received from ${connection.plotterIp}:${connection.plotterPort}`));
+          return;
+        }
+
         const total = chunks.reduce((acc, c) => acc + c.length, 0);
         const merged = new Uint8Array(total);
         let offset = 0;
@@ -35,48 +52,25 @@ export class TCPExchanger implements Exchanger {
         resolve(merged);
       };
 
-      const hardTimer = setTimeout(() => {
-        finish(new Error(`Timeout waiting for plotter response from ${host}:${port}`));
-      }, this.timeoutMs + 1000);
+      hardTimer = setTimeout(() => {
+        finish(
+          new Error(
+            `Timeout waiting for plotter response from ${connection.plotterIp}:${connection.plotterPort}`,
+          ),
+        );
+      }, this.timeoutMs);
 
-      let socket: Awaited<ReturnType<typeof Bun.connect>> | undefined;
-      Bun.connect({
-        hostname: host,
-        port,
-        socket: {
-          open(sock) {
-            socket = sock;
-            sock.write(payload);
-            idleTimer = setTimeout(() => {
-              clearTimeout(hardTimer);
-              finish();
-            }, 1500);
-          },
-          data(_sock, data) {
-            chunks.push(new Uint8Array(data));
-            if (idleTimer) clearTimeout(idleTimer);
-            idleTimer = setTimeout(() => {
-              clearTimeout(hardTimer);
-              finish();
-            }, 120);
-          },
-          close() {
-            clearTimeout(hardTimer);
-            finish();
-          },
-          error(_sock, err) {
-            clearTimeout(hardTimer);
-            finish(err instanceof Error ? err : new Error(String(err)));
-          },
-          connectError(_sock, err) {
-            clearTimeout(hardTimer);
-            finish(err instanceof Error ? err : new Error(String(err)));
-          },
-        },
-      }).catch((err) => {
-        clearTimeout(hardTimer);
-        finish(err instanceof Error ? err : new Error(String(err)));
+      socket.on('connect', () => {
+        socket.write(payload);
       });
+      socket.on('data', (data) => {
+        chunks.push(typeof data === 'string' ? Buffer.from(data) : data);
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => finish(), this.idleWindowMs);
+      });
+      socket.on('end', () => finish());
+      socket.on('close', () => finish());
+      socket.on('error', (err) => finish(err));
     });
   }
 }

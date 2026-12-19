@@ -1,6 +1,6 @@
-import { ProtocolError } from '../utils/errors/protocol-error';
-import { EXPECTED_ACK_HEX } from '../utils/constants/byteframes';
-import { SAVE_FRAME_LEN, SAVE_OFFSETS } from '../utils/constants/protocol';
+import { ProtocolError } from '../../../utils/errors/protocol-error';
+import { EXPECTED_ACK_HEX } from './byteframes';
+import { SAVE_FRAME_LEN, SAVE_OFFSETS } from './protocol';
 import {
   DirectionByte,
   VALID_DIRECTIONS,
@@ -8,15 +8,13 @@ import {
   VALID_SOFTS,
   SpeedByte,
   VALID_SPEEDS,
-} from '../utils/types/config-printsetup';
+} from './config-printsetup';
 import type {
   DecodedSaveFrame,
   PatchOptions,
-  ByteDiff,
-  InitialPollSummary,
-} from '../utils/types/protocol';
+} from '../../../utils/types/protocol';
 import { decodeDirection, decodeSoft, decodeSpeed } from './config-printsetup-decodes';
-import { formatHex } from './hex-decodes';
+import { formatHex } from '../../hex-decodes';
 
 export function decodeSaveFrame(frame: Uint8Array): DecodedSaveFrame {
   if (frame.length !== SAVE_FRAME_LEN) {
@@ -25,11 +23,11 @@ export function decodeSaveFrame(frame: Uint8Array): DecodedSaveFrame {
     );
   }
   return {
-    direction: decodeDirection(frame[SAVE_OFFSETS.direction]),
-    soft: decodeSoft(frame[SAVE_OFFSETS.soft]),
-    speed: decodeSpeed(frame[SAVE_OFFSETS.speed]),
-    customizableValues: SAVE_OFFSETS.customizable.map((off) => frame[off]),
-    rawHex: formatHex(frame, false),
+    direction           : decodeDirection(frame[SAVE_OFFSETS.direction]),
+    soft                : decodeSoft(frame[SAVE_OFFSETS.soft]),
+    speed               : decodeSpeed(frame[SAVE_OFFSETS.speed]),
+    customizableValues  : SAVE_OFFSETS.customizable.map((off) => frame[off]),
+    rawHex              : formatHex(frame, false),
   };
 }
 
@@ -37,6 +35,12 @@ export function buildSaveFrame(baseFrame: Uint8Array, patch: PatchOptions): Uint
   if (baseFrame.length !== SAVE_FRAME_LEN) {
     throw new ProtocolError(`Base frame must be ${SAVE_FRAME_LEN} bytes, got ${baseFrame.length}`);
   }
+  const supportedOptions = new Set(['direction', 'soft', 'speed']);
+  const unsupportedOption = Object.keys(patch).find((key) => !supportedOptions.has(key));
+  if (unsupportedOption) {
+    throw new ProtocolError(`Unsupported option "--${unsupportedOption}" for SenYang XP600`);
+  }
+
   const next = new Uint8Array(baseFrame);
 
   if (patch.direction !== undefined && patch.direction !== '') {
@@ -82,22 +86,6 @@ export function buildSaveFrame(baseFrame: Uint8Array, patch: PatchOptions): Uint
   return next;
 }
 
-export function diffFrames(before: Uint8Array, after: Uint8Array): ByteDiff[] {
-  const len = Math.min(before.length, after.length);
-  const changes: ByteDiff[] = [];
-  for (let i = 0; i < len; i++) {
-    if (before[i] !== after[i]) {
-      changes.push({
-        offset: i,
-        hexOffset: `0x${i.toString(16).padStart(2, '0')}`,
-        before: before[i],
-        after: after[i],
-      });
-    }
-  }
-  return changes;
-}
-
 function hasARcMarker(buf: Uint8Array): boolean {
   for (let i = 0; i + 2 < buf.length; i++) {
     if (buf[i] === 0x41 && buf[i + 1] === 0x52 && buf[i + 2] === 0x63) {
@@ -107,33 +95,33 @@ function hasARcMarker(buf: Uint8Array): boolean {
   return false;
 }
 
-export function summarizeResponses(responses: Uint8Array[]): InitialPollSummary {
-  const summary: InitialPollSummary = {};
+export function summarizeResponses(responses: Uint8Array[]): Record<string, unknown> {
+  const summary: Record<string, unknown> = {};
   for (const r of responses) {
     if (r.length === 765) {
       summary.stream1_765B = {
-        length: r.length,
-        hasARcMarker: hasARcMarker(r),
-        dirByteAt7: decodeDirection(r[7]),
-        softByteAt72: decodeSoft(r[72]),
-        hexPreview: formatHex(r.slice(0, 32)),
+        length       : r.length,
+        hasARcMarker : hasARcMarker(r),
+        dirByteAt7   : decodeDirection(r[7]),
+        softByteAt72 : decodeSoft(r[72]),
+        hexPreview   : formatHex(r.slice(0, 32)),
       };
     } else if (r.length === 88) {
       summary.stream2_88B = {
-        length: r.length,
-        hasARcMarker: hasARcMarker(r),
-        hexPreview: formatHex(r),
+        length       : r.length,
+        hasARcMarker : hasARcMarker(r),
+        hexPreview   : formatHex(r),
       };
     } else if (r.length === 418) {
       summary.stream3_418B = {
-        length: r.length,
-        hexPreview: formatHex(r.slice(0, 32)),
+        length     : r.length,
+        hexPreview : formatHex(r.slice(0, 32)),
       };
     } else if (r.length === 16) {
       summary.stream4_16B = {
-        length: r.length,
-        isExpectedAck: formatHex(r, false) === EXPECTED_ACK_HEX,
-        hexPreview: formatHex(r),
+        length        : r.length,
+        isExpectedAck : formatHex(r, false) === EXPECTED_ACK_HEX,
+        hexPreview    : formatHex(r),
       };
     }
   }
