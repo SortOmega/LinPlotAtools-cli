@@ -1,6 +1,6 @@
-# LinPlotAtools
+# LinPlotAtools CLI
 
-**LinPlotAtools** es una herramienta de línea de comandos para leer y
+**LinPlotAtools CLI** es una herramienta de línea de comandos para leer y
 actualizar la configuración de plotters compatibles mediante TCP.
 
 [Read this README in English](README.md).
