@@ -20,4 +20,4 @@ bun check
 
 Run `bun fmt` to format the code.
 
-This project was created using `bun init` in bun v1.4.5. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+This project was created using `bun init` in bun `v1.5.0`. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
