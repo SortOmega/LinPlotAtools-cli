@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ProtocolError } from '../utils/classes/protocol-error';
+import { ProtocolError } from '../utils/errors/protocol-error';
 import { BASE_SAVE_FRAME_HEX } from '../utils/constants/byteframes';
 import { SAVE_OFFSETS } from '../utils/constants/protocol';
 import { AlignPreset } from '../utils/types/config-alignment';

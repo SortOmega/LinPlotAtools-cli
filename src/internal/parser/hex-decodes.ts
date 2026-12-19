@@ -1,4 +1,4 @@
-import { ProtocolError } from '../utils/classes/protocol-error';
+import { ProtocolError } from '../utils/errors/protocol-error';
 
 export function parseHex(raw: string): Uint8Array {
   const clean = raw.replace(/\s+/g, '');

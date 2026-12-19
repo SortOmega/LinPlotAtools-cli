@@ -1,4 +1,4 @@
-import { ProtocolError } from '../utils/classes/protocol-error';
+import { ProtocolError } from '../utils/errors/protocol-error';
 import { EXPECTED_ACK_HEX } from '../utils/constants/byteframes';
 import { SAVE_FRAME_LEN, SAVE_OFFSETS } from '../utils/constants/protocol';
 import { AlignPreset } from '../utils/types/config-alignment';
