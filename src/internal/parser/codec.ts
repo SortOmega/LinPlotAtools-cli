@@ -1,7 +1,6 @@
 import { ProtocolError } from '../utils/errors/protocol-error';
 import { EXPECTED_ACK_HEX } from '../utils/constants/byteframes';
 import { SAVE_FRAME_LEN, SAVE_OFFSETS } from '../utils/constants/protocol';
-import { AlignPreset } from '../utils/types/config-alignment';
 import {
   DirectionByte,
   VALID_DIRECTIONS,
@@ -29,7 +28,7 @@ export function decodeSaveFrame(frame: Uint8Array): DecodedSaveFrame {
     direction: decodeDirection(frame[SAVE_OFFSETS.direction]),
     soft: decodeSoft(frame[SAVE_OFFSETS.soft]),
     speed: decodeSpeed(frame[SAVE_OFFSETS.speed]),
-    alignLinkedValues: SAVE_OFFSETS.alignLinked.map((off) => frame[off]),
+    customizableValues: SAVE_OFFSETS.customizable.map((off) => frame[off]),
     rawHex: formatHex(frame, false),
   };
 }
@@ -77,24 +76,6 @@ export function buildSaveFrame(baseFrame: Uint8Array, patch: PatchOptions): Uint
       throw new ProtocolError(
         `Invalid value "${patch.speed}" for --speed (valid options: ${VALID_SPEEDS.join(', ')})`,
       );
-    }
-
-    if (patch.alignValue === undefined) {
-      const autoAlign = patch.speed === 'Speed2' ? AlignPreset.Speed2 : AlignPreset.Speed1;
-      for (const off of SAVE_OFFSETS.alignLinked) {
-        next[off] = autoAlign;
-      }
-    }
-  }
-
-  if (patch.alignValue !== undefined) {
-    if (!Number.isInteger(patch.alignValue) || patch.alignValue < 0 || patch.alignValue > 255) {
-      throw new ProtocolError(
-        `Invalid value "${patch.alignValue}" for --align (valid range: integer 0..255)`,
-      );
-    }
-    for (const off of SAVE_OFFSETS.alignLinked) {
-      next[off] = patch.alignValue;
     }
   }
 

@@ -3,7 +3,7 @@
 ## 1. Transport, Tooling & Session Architecture
 
 * **Target:** `196.12.0.25:4000` (TCP)
-* **Control Software:** ATools (`Print setup` & `Align` modules)
+* **Control Software:** ATools (`Print setup`)
 * **Reverse-Engineering Tooling:** **Wireshark** (GUI packet inspection & TCP stream analysis) + `tshark` (CLI payload extraction)
 * **Session Pattern:** Short-lived sequential TCP connections (4 distinct TCP streams per `Save` operation).
 * **Packet Framing:** Client commands are strictly **64 bytes** (`tcp.len == 64`). Server responses vary by command opcode (`765B`, `88B`, `418B`, `16B`).
@@ -14,7 +14,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | TCP #1 | `03 4b 00 00 ed b9 ...` | `765B` (`03 cc ...`) | Read main status, hardware IDs & full config state |
 | **2** | TCP #2 | `07 4b 00 00 ed ab 03 ...` | `88B` (`07 00 ...`) | Read secondary system/carriage telemetry |
-| **3** | TCP #3 | `cd 4b 00 00 00 00 ...` | `418B` (`cd 00 ...`) | Read calibration/alignment tables & ink/head parameters |
+| **3** | TCP #3 | `cd 4b 00 00 00 00 ...` | `418B` (`cd 00 ...`) | Read calibration tables & ink/head parameters |
 | **4** | TCP #4 | `07 4b 00 00 cd fe ...` | `16B` (`07 00 ...`) | **Write/Save configuration** + ACK confirmation |
 
 ## 2. Client Commands (`64 Bytes` Fixed Payload)
@@ -27,7 +27,7 @@
 
 ### 2.2 Write / Save Configuration Command (Stream #4, `0x07 0x4b`)
 
-**Base Reference Hex (One-way, High, Speed1, Align=0):**
+**Base Reference Hex (One-way, High, Speed1):**
 
 ```text
 00..15: 07 4b 00 00 cd fe 31 39 46 39 46 39 46 39 46 39
@@ -45,10 +45,10 @@
 | `4..5` | `0x04..0x05` | `2B` | Sub-opcode / Magic | `cd fe` (Distinguishes Write `07 4b` from Read `07 4b` `ed ab`) | **Decoded** |
 | `6..19` | `0x06..0x13` | `14B` | ASCII/Config Block 1 | `31 39 46 39 46 39 46 39 46 39 31 39 31 39` (`"19F9F9F9F91919"`) | Unknown |
 | `20..31` | `0x14..0x1f` | `12B` | Zero Block | `00` x 12 | Unknown |
-| `32` | `0x20` | `1B` | `Hidi. / Bidi. Align` (Slot A) | `0x00` (`0`, linked to `Speed1`), `0x1c` (`28`, linked to `Speed2`) | **Decoded** |
-| `33..35` | `0x21..0x23` | `3B` | Align / Calibration Consts | `1c 40 b8` (Static across tested speed/dir/soft changes) | Unknown |
-| `36..39` | `0x24..0x27` | `4B` | `Hidi. / Bidi. Align` (Slots B–E) | `0x00` (`0`, `Speed1`) or `0x1c` (`28`, `Speed2`) across all 4 bytes | **Decoded** |
-| `40..47` | `0x28..0x2f` | `8B` | Alignment / Step Params | `1c 1c 1c 1c 40 05 82 0a` (Static across tested changes) | Unknown |
+| `32` | `0x20` | `1B` | Customizable parameter (A) | `0x00` in the reference frame | Unknown |
+| `33..35` | `0x21..0x23` | `3B` | Unmapped parameters | `1c 40 b8` (Static across tested speed/dir/soft changes) | Unknown |
+| `36..39` | `0x24..0x27` | `4B` | Customizable parameters (B–E) | `00 00 00 00` in the reference frame | Unknown |
+| `40..47` | `0x28..0x2f` | `8B` | Unmapped parameters | `1c 1c 1c 1c 40 05 82 0a` (Static across tested changes) | Unknown |
 | `48` | `0x30` | `1B` | **`Soft` (Smoothing)** | `0x0b`=`Close`, `0x0a`=`Open`, `0x09`=`Mid`, `0x08`=`High` | **Decoded** |
 | `49` | `0x31` | `1B` | Separator / Reserved | `0x00` | Unknown |
 | `50..52` | `0x32..0x34` | `3B` | Board Signature | `41 52 63` (ASCII `"ARc"`) | **Decoded** |
@@ -94,8 +94,8 @@
 
 ### Priority Unknowns in `64B` Write Frame (`07 4b ... cd fe`)
 
-1. **Offsets `0x06..0x13` (`"19F9F9F9F91919"`):** Identify which UI fields in `Print setup` or `Align` modify this ASCII-encoded hex/table string (candidates: `Pass` count, `Feather` / `Eclosion` mode, `Color` bar, or `Margin`).
-2. **Offsets `0x20` vs `0x24..0x27`:** Isolate individual `Align` inputs (e.g., change `Bidi. Align` without changing `Speed`, or change `Left/Right` head offsets) to map each of the 5 bytes (`0x20`, `0x24`, `0x25`, `0x26`, `0x27`) to its exact UI control.
+1. **Offsets `0x06..0x13` (`"19F9F9F9F91919"`):** Identify which UI fields in `Print setup` modify this ASCII-encoded hex/table string (candidates: `Pass` count, `Feather` / `Eclosion` mode, `Color` bar, or `Margin`).
+2. **Offsets `0x20` and `0x24..0x27`:** Their function is not established; preserve their values from the supplied base frame.
 3. **Offsets `0x28..0x2f` (`1c 1c 1c 1c 40 05 82 0a`):** Test `Step` / `Feed` calibration and `X/Y` origin/speed parameters to see if they mutate this block.
 4. **Offsets `0x3a..0x3e` (`00 00 10 00 00`):** Test `Auto Clean`, `Flash`, `Media Width`, or `Dry Time` toggles.
 

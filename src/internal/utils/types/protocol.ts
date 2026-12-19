@@ -2,7 +2,7 @@ export interface DecodedSaveFrame {
   direction: string;
   soft: string;
   speed: string;
-  alignLinkedValues: number[];
+  customizableValues: number[];
   rawHex: string;
 }
 
@@ -38,7 +38,6 @@ export interface PatchOptions {
   direction?: string;
   soft?: string;
   speed?: string;
-  alignValue?: number;
 }
 
 export interface SetOptions {

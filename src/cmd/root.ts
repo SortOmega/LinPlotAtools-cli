@@ -34,9 +34,6 @@ export async function execute(argv = Bun.argv.slice(2)): Promise<void> {
   }
 
   if (subcommand === 'set') {
-    const alignRaw = flags.get('align');
-    const alignValue = typeof alignRaw === 'string' ? Number(alignRaw) : undefined;
-
     const res = await engine.applyConfig({
       host,
       port,
@@ -47,7 +44,6 @@ export async function execute(argv = Bun.argv.slice(2)): Promise<void> {
         direction: typeof flags.get('dir') === 'string' ? (flags.get('dir') as string) : undefined,
         soft: typeof flags.get('soft') === 'string' ? (flags.get('soft') as string) : undefined,
         speed: typeof flags.get('speed') === 'string' ? (flags.get('speed') as string) : undefined,
-        alignValue,
       },
     });
     console.log(formatJSON(res));
