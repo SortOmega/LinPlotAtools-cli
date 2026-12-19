@@ -14,7 +14,7 @@ Before creating or modifying code, read all current files under `docs/` once.
 - Follow the directory boundaries in `docs/ARCHITECTURE.md`.
 - Keep TypeScript strict mode clean (`bun x tsc --noEmit`) and preserve Bun Ahead-of-Time (`bun build --compile --aot`) compatibility.
 - Do not dynamically `require()` or read external runtime files that break single-binary AOT bundling unless explicitly embedded.
-- For protocol/TCP changes, follow `docs/TCP_PROTOCOL_byhx_wellprint_xp600.md`; do not infer fields omitted by the spec.
+- For protocol/TCP changes, follow `docs/protocols/TCP_PROTOCOL_senyang_xp600.md`; do not infer fields omitted by the spec.
 - Make the smallest complete change. Never modify unrelated code or documentation.
 
 ## Verification gate
